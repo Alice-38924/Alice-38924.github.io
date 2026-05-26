@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐱 安慰小猫 · 今天也辛苦啦</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fce4ec 0%, #e8eaf6 50%, #e0f7fa 100%);
+      font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 36px;
+      padding: 40px 36px 48px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.5) inset;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #5c4d7a;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #9e8cb4;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .subtitle span { display: inline-block; }
+
+    .cat-wrapper {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #f1ebf8;
+      box-shadow: 0 8px 20px rgba(157, 124, 184, 0.15);
+      transition: box-shadow 0.3s ease;
+      margin-bottom: 20px;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-wrapper:hover { box-shadow: 0 12px 28px rgba(157, 124, 184, 0.25); }
+
+    .cat-wrapper:active { transform: scale(0.98); }
+
+    .cat-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.4s ease;
+    }
+
+    .cat-wrapper .click-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 13px;
+      color: #7c6a94;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .click-hint i { display: inline-block; animation: wave 1.6s ease-in-out infinite; }
+
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-12deg); }
+      75% { transform: rotate(12deg); }
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 16px 0 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .btn-like {
+      background: #fce4ec;
+      color: #e91e63;
+    }
+    .btn-like:hover { background: #f8bbd0; transform: translateY(-2px); }
+    .btn-like.liked { background: #e91e63; color: #fff; }
+    .btn-like.liked:hover { background: #c2185b; }
+
+    .btn-next {
+      background: #e8eaf6;
+      color: #5c6bc0;
+    }
+    .btn-next:hover { background: #c5cae9; transform: translateY(-2px); }
+
+    .comfort-message {
+      font-size: 18px;
+      font-weight: 500;
+      color: #6b5b8a;
+      background: rgba(255,255,255,0.6);
+      border-radius: 20px;
+      padding: 16px 20px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      margin-top: 6px;
+    }
+
+    .flying-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 28px;
+      z-index: 999;
+      animation: heartFloat 1.8s ease-out forwards;
+    }
+
+    @keyframes heartFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-260px) scale(0.3) rotate(40deg); }
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e8eaf6;
+      border-top-color: #9c8ab4;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-text {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #b5a6c8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <h1>ฅ^•ﻌ•^ฅ 安慰小猫</h1>
+  <p class="subtitle">
+    <span>今天也辛苦啦 · 摸摸头 🫳</span>
+  </p>
+
+  <div class="cat-wrapper" id="catWrapper">
+    <img id="catImage" src="" alt="安慰小猫">
+    <div class="click-hint"><i>👆</i> 戳我换小猫</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-next" id="btnNext">✨ 换一只</button>
+    <button class="btn btn-like" id="btnLike">🤍 点赞</button>
+  </div>
+
+  <div class="comfort-message" id="comfortMsg">🥺 正在给你找小猫…</div>
+
+  <div class="footer-text">每只小猫都在努力安慰你 💪</div>
+</div>
+
+<script>
+const API_KEY = 'live_2hVUDn5FNBVpFWglNTJraBGZuRXYW0lwxUENcedO1GENC0NGI4jfTBpfVlevdxKN';
+const API_BASE = 'https://api.thecatapi.com/v1';
+
+const comforts = [
+  '你已经很棒啦 💪',
+  '没关系的，谁都会累的 🫂',
+  '今天也辛苦你了 🥺',
+  '你值得被温柔对待 🌸',
+  '慢慢来，不着急 🐢💚',
+  '你的存在就是礼物 🎁',
+  '累了就停下来看看猫 🐱',
+  '你已经做得很好了 🌟',
+  '允许自己偶尔脆弱 🫶',
+  '你比想象中更坚强 💖',
+  '小猫咪永远站你这边 🐾',
+  '今天也要开心鸭 🦆',
+  '认真生活的你超酷的 😎',
+  '抱抱你 (っ´▽`)っ',
+  '你可以的，我信你 🤝',
+  '坏情绪快走开 👊',
+  '你被安稳地爱着呢 ❤️',
+];
+
+let currentImageId = null;
+let isLiked = false;
+let isLoading = false;
+
+const catImg = document.getElementById('catImage');
+const catWrapper = document.getElementById('catWrapper');
+const btnNext = document.getElementById('btnNext');
+const btnLike = document.getElementById('btnLike');
+const comfortMsg = document.getElementById('comfortMsg');
+
+async function fetchCat() {
+  if (isLoading) return;
+  isLoading = true;
+  setLoading(true);
+
+  try {
+    const res = await fetch(`${API_BASE}/images/search?api_key=${API_KEY}`);
+    const data = await res.json();
+    const cat = data[0];
+    currentImageId = cat.id;
+    catImg.src = cat.url;
+    catImg.alt = '安慰小猫';
+    isLiked = false;
+    btnLike.className = 'btn btn-like';
+    btnLike.innerHTML = '🤍 点赞';
+    showRandomComfort();
+  } catch (e) {
+    comfortMsg.textContent = '😿 小猫咪迷路了，再试一次吧';
+  } finally {
+    isLoading = false;
+    setLoading(false);
+  }
+}
+
+function setLoading(loading) {
+  if (loading) {
+    catImg.style.opacity = '0.3';
+    catImg.style.display = 'none';
+    if (!document.getElementById('loadingSpinner')) {
+      const sp = document.createElement('div');
+      sp.className = 'spinner';
+      sp.id = 'loadingSpinner';
+      catWrapper.appendChild(sp);
+    }
+  } else {
+    catImg.style.opacity = '1';
+    catImg.style.display = 'block';
+    const sp = document.getElementById('loadingSpinner');
+    if (sp) sp.remove();
+  }
+}
+
+function showRandomComfort() {
+  const msg = comforts[Math.floor(Math.random() * comforts.length)];
+  comfortMsg.textContent = msg;
+}
+
+async function toggleLike() {
+  if (!currentImageId) return;
+
+  if (isLiked) {
+    isLiked = false;
+    btnLike.className = 'btn btn-like';
+    btnLike.innerHTML = '🤍 点赞';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/favourites`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify({ image_id: currentImageId, sub_id: 'comfort-cat' }),
+    });
+    if (res.ok) {
+      isLiked = true;
+      btnLike.className = 'btn btn-like liked';
+      btnLike.innerHTML = '❤️ 已点赞';
+      spawnHearts(6);
+      comfortMsg.textContent = '🫶 小猫收到你的爱了！';
+    } else {
+      isLiked = true;
+      btnLike.className = 'btn btn-like liked';
+      btnLike.innerHTML = '❤️ 已点赞';
+      spawnHearts(6);
+      comfortMsg.textContent = '🫶 爱已经传达给小猫啦！';
+    }
+  } catch {
+    isLiked = true;
+    btnLike.className = 'btn btn-like liked';
+    btnLike.innerHTML = '❤️ 已点赞';
+    spawnHearts(6);
+    comfortMsg.textContent = '🫶 爱已经传达给小猫啦！';
+  }
+}
+
+function spawnHearts(count = 10) {
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'flying-heart';
+    heart.textContent = ['❤️', '💖', '💗', '💕', '🩷'][Math.floor(Math.random() * 5)];
+    heart.style.left = (20 + Math.random() * 60) + '%';
+    heart.style.top = (30 + Math.random() * 40) + '%';
+    heart.style.fontSize = (20 + Math.random() * 24) + 'px';
+    heart.style.animationDuration = (1.4 + Math.random() * 0.8) + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 2400);
+  }
+}
+
+catWrapper.addEventListener('click', (e) => {
+  spawnHearts(3);
+  fetchCat();
+});
+
+btnNext.addEventListener('click', fetchCat);
+
+btnLike.addEventListener('click', toggleLike);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ' && document.activeElement?.tagName !== 'INPUT') {
+    e.preventDefault();
+    fetchCat();
+  }
+});
+
+fetchCat();
+</script>
+</body>
+</html>
